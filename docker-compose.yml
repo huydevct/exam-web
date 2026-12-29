@@ -1,0 +1,63 @@
+name: ch-exam
+
+services:
+  # Website: tasks, SQL editor, grading, solutions, score history
+  web:
+    build:
+      context: ./app
+      args:
+        CH_VERSION: ${CH_VERSION:-25.8-alpine}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:8080"
+    volumes:
+      - ./app:/exam/app:ro
+      - ./exams:/exam/exams:ro
+      - ./docs:/exam/docs:ro
+      - ch-data:/var/lib/clickhouse      # local data files
+      - s3-data:/s3
+      - web-data:/data                   # timer and score history
+    environment:
+      # Unused practice data is deleted after this many minutes without activity
+      KEEP_DONE_MINUTES: ${KEEP_DONE_MINUTES:-30}
+      KEEP_OPEN_MINUTES: ${KEEP_OPEN_MINUTES:-180}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/state"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      clickhouse: { condition: service_healthy }
+    init: true
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:${CH_VERSION:-25.8-alpine}
+    environment:
+      # No password for user "default". Ports are bound to 127.0.0.1 only.
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${CH_HTTP_PORT:-18123}:8123"
+      - "127.0.0.1:${CH_TCP_PORT:-19000}:9000"
+    volumes:
+      - ch-data:/var/lib/clickhouse
+      - ./config/disk-usage.xml:/etc/clickhouse-server/config.d/disk-usage.xml:ro
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "-q", "SELECT 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    depends_on: [s3]
+
+  # S3-compatible storage, plays the role of "cloud storage". Reachable only from ClickHouse.
+  s3:
+    image: versity/versitygw:${S3_VERSION:-v1.12.0}
+    entrypoint: ["sh", "-c", "mkdir -p /data/exam && exec versitygw --access examuser --secret exampass123 --port :9000 posix /data"]
+    volumes:
+      - s3-data:/data
+
+volumes:
+  ch-data:
+  s3-data:
+  web-data:

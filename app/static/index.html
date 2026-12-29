@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thi thử ClickHouse Developer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><path fill='%23c98a00' d='M1 1h1v7H1zM3 1h1v7H3zM5 1h1v7H5zM7 4h1v1H7z'/></svg>">
+<style>
+:root {
+  --bg: #f6f6f3; --panel: #fff; --ink: #1d1f1c; --soft: #63675f; --line: #dcddd6; --code: #f0f0ea;
+  --accent: #8a5c00; --fill: #f2c230; --on-fill: #221a00; --ok: #1c7a3e; --bad: #b3261e; --part: #96650a;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #151613; --panel: #1e201c; --ink: #eceee7; --soft: #a3a89c; --line: #353830; --code: #282b25;
+  --accent: #f2c230; --ok: #6bcb8b; --bad: #ff8a80; --part: #e8b04a; color-scheme: dark;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .5em; text-wrap: balance; }
+h1 { font-size: 1.7rem; } h2 { font-size: 1.2rem; } h3 { font-size: 1rem; }
+button { font: inherit; font-size: .92rem; padding: .42em .9em; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--soft); }
+button:disabled { opacity: .5; cursor: default; }
+button.main { background: var(--fill); border-color: var(--fill); color: var(--on-fill); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem 1.2rem;
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+header a.home { font-weight: 700; color: var(--ink); text-decoration: none; }
+header .grow { flex: 1; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 600; }
+.timer.late { color: var(--bad); }
+.soft { color: var(--soft); } .ok { color: var(--ok); } .bad { color: var(--bad); } .part { color: var(--part); }
+.page { max-width: 960px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+.exam-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.exam-row .name { flex: 1 1 260px; }
+.exam-row h2 { margin: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--soft); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.work { display: grid; grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1.1fr); height: calc(100vh - var(--head, 56px)); }
+.work > * { min-width: 0; overflow: auto; }
+nav { border-right: 1px solid var(--line); padding: .6rem 0; }
+nav button { display: flex; gap: .5rem; width: 100%; border: 0; border-radius: 0; background: none; text-align: left; white-space: normal; padding: .45rem .9rem; line-height: 1.35; }
+nav button[aria-current=true] { background: var(--code); font-weight: 600; }
+nav .n { width: 1.4em; flex: none; color: var(--soft); font-variant-numeric: tabular-nums; }
+nav .t { flex: 1; } nav .p { color: var(--soft); font-variant-numeric: tabular-nums; }
+.text { padding: 1.1rem 1.4rem 3rem; }
+.tabs { display: flex; gap: .4rem; margin-bottom: 1rem; }
+.tabs button[aria-selected=true] { background: var(--code); border-color: var(--soft); font-weight: 600; }
+.md { overflow-wrap: break-word; }
+.md p, .md ul, .md ol { margin: 0 0 .9em; } .md ul, .md ol { padding-left: 1.4em; } .md table { margin-bottom: 1em; }
+.md code { font: .88em var(--mono); background: var(--code); padding: .1em .3em; border-radius: 4px; }
+.md pre { background: var(--code); padding: .8rem; border-radius: 6px; overflow-x: auto; margin: 0 0 .9em; }
+.md pre code { background: none; padding: 0; font-size: .84rem; line-height: 1.5; }
+.block { position: relative; }
+.block button { font-size: .8rem; margin-bottom: .3rem; }
+.lab { display: grid; grid-template-rows: minmax(140px, 45%) auto minmax(0, 1fr); border-left: 1px solid var(--line); background: var(--panel); }
+textarea { width: 100%; height: 100%; resize: none; border: 0; padding: 1rem; font: .9rem/1.5 var(--mono); background: var(--panel); color: var(--ink); tab-size: 4; }
+textarea:focus-visible { outline-offset: -2px; }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .5rem .8rem; border-block: 1px solid var(--line); }
+.out { overflow: auto; padding: .8rem 1rem; }
+.out pre { margin: 0; font: .82rem/1.35 var(--mono); white-space: pre; }
+.out pre.err { color: var(--bad); white-space: pre-wrap; overflow-wrap: anywhere; }
+ul.checks { list-style: none; padding: 0; margin: .4rem 0 0; }
+ul.checks li { padding: .25rem 0 .25rem 1.6em; text-indent: -1.6em; }
+ul.checks .soft { font-size: .88rem; display: block; text-indent: 0; overflow-wrap: anywhere; }
+.score { font-size: 3rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.meter { height: 8px; background: var(--code); border-radius: 4px; position: relative; margin: .8rem 0 .3rem; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--fill); }
+.meter b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+details { border-bottom: 1px solid var(--line); padding: .6rem 0; }
+summary { cursor: pointer; display: flex; gap: .8rem; }
+summary .t { flex: 1; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); max-width: 440px; padding: 1.3rem; }
+dialog::backdrop { background: #0007; }
+dialog .acts { justify-content: flex-end; margin-top: 1.1rem; }
+.notice { padding: .7rem 1.2rem; background: var(--code); border-bottom: 1px solid var(--line); }
+.guide { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+.toc { position: sticky; top: 0; height: 100vh; overflow: auto; }
+.toc .topic { display: flex; align-items: center; padding-left: .9rem; } .toc .topic button { padding-left: .5rem; font-size: .88rem; }
+.guide article { max-width: 800px; padding: 1.5rem 2rem 5rem; }
+.guide article h2 { font-size: 1.5rem; margin: 2.4rem 0 .8rem; } .guide article h2:first-child { margin-top: 0; font-size: 1.7rem; }
+.guide article h3 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
+.try pre { background: none; border: 1px solid var(--line); font: .82rem/1.35 var(--mono); } .try p { margin-bottom: .3rem; }
+@media (max-width: 1000px) {
+  .guide { display: block; } .toc { position: static; height: auto; } .guide article { padding: 1.2rem; }
+  .work { display: block; height: auto; }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 210px; }
+  .lab { display: block; border-left: 0; border-top: 1px solid var(--line); }
+  .lab textarea { height: 260px; } .out { min-height: 160px; }
+}
+</style>
+</head>
+<body>
+<header id="head"></header>
+<main id="main"></main>
+<dialog id="dlg"><p id="dlg-text"></p><div class="acts"><button id="dlg-no">Huỷ</button><button id="dlg-yes" class="main"></button></div></dialog>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const store = {
+  get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} },
+};
+let state, clockSkew = 0, papers = {}, marks = {}, outputs = {}, view = {}, tab = 'task', busy = false;
+
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch('/api/' + path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  } catch { throw new Error('Không kết nối được. Kiểm tra lại Docker: ./exam up'); }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function refresh() { state = await api('state'); clockSkew = state.now - Date.now() / 1000; }
+const now = () => Date.now() / 1000 + clockSkew;
+const examOf = n => state.exams.find(e => e.id === n);
+const locked = e => e.attempt && e.attempt.mode === 'exam' && !e.attempt.submitted && !e.attempt.cleaned;
+const two = n => String(n).padStart(2, '0');
+const hms = s => { s = Math.floor(Math.abs(s)); return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; };
+const mins = s => s % 3600 ? `${Math.round(s / 60)} phút` : `${s / 3600} giờ`;
+const when = t => new Date(t * 1000).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'});
+
+function ask(text, yes) {
+  return new Promise(done => {
+    const d = $('#dlg');
+    $('#dlg-text').textContent = text; $('#dlg-yes').textContent = yes;
+    let answer = false;
+    $('#dlg-yes').onclick = () => { answer = true; d.close(); };
+    $('#dlg-no').onclick = () => d.close();
+    d.onclose = () => done(answer);
+    d.showModal();
+  });
+}
+
+/* ---- Markdown (only what the exam files use) ---- */
+function inline(s) {
+  const keep = [];
+  const hold = h => `\u0001${keep.push(h) - 1}\u0001`;
+  s = s.replace(/`([^`]+)`/g, (_, c) => hold(`<code>${esc(c)}</code>`));
+  s = esc(s)
+    .replace(/\[([^\]]+)\]\((#[^)\s]+)\)/g, (_, t, u) => hold(`<a href="${u}">${t}</a>`))
+    .replace(/https?:\/\/[^\s)<]+/g, u => hold(`<a href="${u}" target="_blank" rel="noopener">${u}</a>`))
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  while (/\u0001\d+\u0001/.test(s)) s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => keep[i]);
+  return s;
+}
+function markdown(src, insert) {
+  // insert: true adds a copy-to-editor button to SQL blocks, 'run' adds a run button
+  const L = src.split('\n'), out = [];
+  const special = l => /^(```|#{1,3} |\||\s*- |\s*\d+\. )/.test(l);
+  for (let i = 0; i < L.length;) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if (l.startsWith('```')) {
+      const code = [];
+      for (i++; i < L.length && !L[i].startsWith('```'); i++) code.push(L[i]);
+      i++;
+      const btn = !insert || !l.startsWith('```sql') ? '' : insert === 'run'
+        ? (l.trim() === '```sql' ? '<button data-try>Chạy thử</button>' : '') : '<button data-insert>Chép vào editor</button>';
+      out.push(`<div class="block">${btn}<pre tabindex="0"><code>${esc(code.join('\n'))}</code></pre></div>`);
+    } else if ((m = l.match(/^(#{1,3}) (.*)/))) {
+      const h = m[1].length < 3 ? 2 : 3;
+      out.push(`<h${h}>${inline(m[2])}</h${h}>`); i++;
+    } else if (l.startsWith('|')) {
+      const rows = [];
+      for (; i < L.length && L[i].startsWith('|'); i++) rows.push(L[i].slice(1, -1).split('|').map(c => inline(c.trim())));
+      out.push('<div class="scroll"><table><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr>' +
+        rows.slice(2).map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</table></div>');
+    } else if ((m = l.match(/^\s*(-|\d+\.) /))) {
+      const t = m[1] === '-' ? 'ul' : 'ol', items = [];
+      for (; i < L.length && L[i].trim() && !L[i].startsWith('```'); i++) {
+        if (/^\s*(-|\d+\.) /.test(L[i])) items.push(L[i].replace(/^\s*(-|\d+\.) /, ''));
+        else items[items.length - 1] += ' ' + L[i].trim();
+      }
+      out.push(`<${t}>${items.map(x => `<li>${inline(x)}</li>`).join('')}</${t}>`);
+    } else {
+      const p = [l];
+      for (i++; i < L.length && L[i].trim() && !special(L[i]); i++) p.push(L[i]);
+      out.push(`<p>${inline(p.join(' '))}</p>`);
+    }
+  }
+  return out.join('');
+}
+
+const checksHtml = t => `<ul class="checks">${t.checks.map(c =>
+  `<li><span class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</span> &nbsp;${esc(c.text)} (${c.ok ? '' : '0/'}${c.points} điểm)` +
+  (c.detail ? `<span class="soft">${esc(c.detail)}</span>` : '') + '</li>').join('')}</ul>`;
+const cls = t => t.score === t.max ? 'ok' : t.score ? 'part' : 'bad';
+
+const HEAD = '<a class="home" href="#/">Thi thử ClickHouse Developer</a><span class="grow"></span><button id="clean-all">Clean Data</button>';
+
+/* ---- Home ---- */
+function home() {
+  $('#head').innerHTML = HEAD;
+  $('#main').innerHTML = `<div class="page">
+    <h1>Ôn tập</h1>
+    <p>Kiến thức cần nắm theo đủ 21 mục tiêu của kỳ thi, có ví dụ chạy được ngay và link tới câu luyện tương ứng.</p>
+    <p style="margin-bottom:2.5rem"><a href="#/guide">Mở nội dung ôn thi</a></p>
+    <h1>Chọn đề</h1>
+    <p>Mỗi đề có 12 task thực hành, làm trong 2 giờ, cần ${state.pass_mark}/100 điểm để đậu.
+       <b>Thi thử</b> có tính giờ và chỉ mở lời giải sau khi nộp. <b>Luyện tập</b> cho chấm từng câu và xem lời giải bất cứ lúc nào.</p>
+    ${state.exams.map(e => {
+      const a = e.attempt;
+      const st = !a ? 'Chưa làm' : a.cleaned ? 'Đã dọn dữ liệu' : a.submitted ? 'Đã nộp' : a.mode === 'exam' ? 'Đang thi' : 'Đang luyện tập';
+      return `<div class="exam-row"><div class="name"><h2>Đề ${e.id}: ${esc(e.title)}</h2>
+        <span class="soft">${st}${e.best !== null ? ` · Điểm cao nhất: ${e.best}/100` : ''}</span></div>
+        <div class="acts">${a ? `<button class="main" data-open="${e.id}">${a.submitted || a.cleaned ? 'Xem lại' : 'Làm tiếp'}</button>` : ''}
+        <button ${a ? '' : 'class="main"'} data-start="${e.id}" data-mode="exam">${a ? 'Thi lại từ đầu' : 'Thi thử'}</button>
+        <button data-start="${e.id}" data-mode="practice">${a ? 'Luyện tập từ đầu' : 'Luyện tập'}</button>
+        ${a && !a.cleaned ? `<button data-clean="${e.id}">Xoá dữ liệu</button>` : ''}</div></div>`;
+    }).join('')}
+    <p class="soft">Dữ liệu thực hành tự xoá khi không dùng tới: ${mins(state.keep_done)} sau khi nộp bài, ${mins(state.keep_open)} nếu chưa nộp. Điểm và SQL đã viết vẫn giữ.</p>
+    <h2 style="margin-top:2.5rem">Lịch sử điểm</h2>
+    ${state.results.length ? `<div class="scroll"><table><tr><th>Lúc nộp</th><th>Đề</th><th>Chế độ</th><th class="num">Thời gian</th><th class="num">Điểm</th><th>Kết quả</th><th></th></tr>
+      ${state.results.map((r, i) => [r, i]).reverse().map(([r, i]) => `<tr><td>${when(r.at)}</td><td>Đề ${r.exam}</td>
+        <td>${r.mode === 'exam' ? 'Thi thử' : 'Luyện tập'}</td><td class="num">${r.seconds_used ? hms(r.seconds_used) : ''}</td>
+        <td class="num">${r.score}/${r.max}</td><td class="${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Đậu' : 'Rớt'}${r.overtime ? ', quá giờ' : ''}</td>
+        <td><a href="#/result/${i}">Chi tiết</a></td></tr>`).join('')}</table></div>`
+      : '<p class="soft">Nộp bài xong, điểm sẽ hiện ở đây.</p>'}
+  </div>`;
+}
+
+/* ---- Study guide ---- */
+let guideText;
+async function guide() {
+  guideText = guideText || (await api('guide')).markdown;
+  $('#head').innerHTML = '<a class="home" href="#/">Trang chủ</a><span>Ôn tập</span><span class="grow"></span><span class="soft" id="learned"></span>';
+  $('#main').innerHTML = `<div class="guide"><nav class="toc" aria-label="Mục lục"></nav><article class="md">${markdown(guideText, 'run')}</article></div>`;
+  let toc = '';
+  document.querySelectorAll('article h2, article h3').forEach((h, i) => {
+    h.id = 's' + i;
+    const num = (h.textContent.match(/^\d\.\d/) || [])[0];
+    toc += h.tagName === 'H2' ? `<button data-jump="s${i}"><b>${esc(h.textContent)}</b></button>`
+      : `<div class="topic"><input type="checkbox" data-learned="${num}" aria-label="Đã thuộc mục ${num}" ${store.get('learned:' + num) ? 'checked' : ''}><button data-jump="s${i}">${esc(h.textContent)}</button></div>`;
+  });
+  $('.toc').innerHTML = toc;
+  document.documentElement.style.setProperty('--head', $('#head').offsetHeight + 'px');
+  learned();
+}
+function learned() {
+  const all = [...document.querySelectorAll('[data-learned]')];
+  $('#learned').textContent = `Đã thuộc ${all.filter(x => x.checked).length}/${all.length} mục`;
+}
+async function tryBlock(b) {
+  const box = b.parentElement;
+  let out = box.querySelector('.try');
+  if (!out) { out = document.createElement('div'); out.className = 'try'; out.setAttribute('aria-live', 'polite'); box.append(out); }
+  b.disabled = true; out.innerHTML = '<p class="soft">Đang chạy...</p>';
+  try {
+    const r = await api('run', {sql: box.querySelector('code').textContent});
+    out.innerHTML = `<p class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Kết quả' : 'Có lỗi'}</p><pre>${esc(r.output + (r.error ? '\n' + r.error : '')) || '(không có dòng nào)'}</pre>`;
+  } catch (err) { out.innerHTML = `<p class="bad">${esc(err.message)}</p>`; }
+  b.disabled = false;
+}
+document.addEventListener('change', ev => {
+  const k = ev.target.dataset.learned;
+  if (k) { ev.target.checked ? store.set('learned:' + k, '1') : store.del('learned:' + k); learned(); }
+});
+
+/* ---- Result ---- */
+function result(i) {
+  const r = state.results[i];
+  if (!r) { location.hash = '#/'; return; }
+  $('#head').innerHTML = HEAD;
+  $('#main').innerHTML = `<div class="page"><h1>Kết quả đề ${r.exam}</h1>
+    <div class="score">${r.score}/${r.max}</div>
+    <div class="meter"><i style="width:${r.score / r.max * 100}%"></i><b style="left:${state.pass_mark}%"></b></div>
+    <p><b class="${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Đậu' : 'Rớt'}</b> (cần ${state.pass_mark})
+      ${r.seconds_used ? ` · Làm trong ${hms(r.seconds_used)}` : ''}${r.overtime ? ' · <span class="bad">Quá 2 giờ</span>' : ''} · ${when(r.at)}</p>
+    <h2 style="margin-top:2rem">Điểm từng câu</h2>
+    ${r.tasks.map(t => `<details ${t.score < t.max ? 'open' : ''}><summary><span class="t">${t.task}. ${esc(t.title)}</span>
+      <b class="${cls(t)}">${t.score}/${t.max}</b></summary>${checksHtml(t)}
+      <p><a href="#/exam/${r.exam}/${t.task}/solution">Xem lời giải</a></p></details>`).join('')}
+  </div>`;
+}
+
+/* ---- Exam ---- */
+async function exam(n, k) {
+  const e = examOf(n);
+  if (!e) { location.hash = '#/'; return; }
+  if (!e.attempt) {
+    if (await ask(`Đề ${n} chưa mở. Mở ở chế độ luyện tập để làm câu ${k}?`, 'Luyện tập')) await start(n, 'practice', k);
+    else history.back();
+    return;
+  }
+  if (!papers[n]) papers[n] = await api('exam/' + n);
+  view = {n, k, e};
+  $('#head').innerHTML = `<a class="home" href="#/">Trang chủ</a><span>Đề ${n}: ${esc(e.title)}</span><span class="grow"></span>
+    <span class="timer" id="timer"></span>${e.attempt.cleaned ? '' : `<button class="main" id="submit">${e.attempt.submitted ? 'Chấm lại cả đề' : 'Nộp bài'}</button>`}`;
+  $('#main').innerHTML = `<div class="work"><nav aria-label="Danh sách câu">${e.tasks.map(t => {
+      const m = marks[`${n}:${t.id}`];
+      return `<button data-task="${t.id}" aria-current="${t.id === k}"><span class="n">${t.id}</span><span class="t">${esc(t.title)}</span>
+        <span class="${m ? cls(m) : 'p'}">${m ? `${m.score}/${m.max}` : t.points}</span></button>`; }).join('')}</nav>
+    <section class="text" id="text" aria-label="Nội dung câu"></section>
+    <section class="lab" aria-label="SQL"><textarea id="sql" spellcheck="false" autocapitalize="off" aria-label="SQL editor"
+        placeholder="Viết SQL ở đây. Nhiều lệnh thì cách nhau bằng dấu ;"></textarea>
+      <div class="bar"><button class="main" id="run">Chạy (Ctrl+Enter)</button>
+        ${e.attempt.cleaned ? '<span class="soft">Dữ liệu đề này đã được dọn. Về trang chủ để bắt đầu lại, SQL đã viết vẫn giữ.</span>'
+          : (locked(e) ? '' : '<button id="check">Chấm câu này</button>') + '<button id="redo">Làm lại câu này</button>'}</div>
+      <div class="out" id="out" aria-live="polite"></div></section></div>`;
+  const ta = $('#sql');
+  ta.value = store.get(`sql:${n}:${k}`);
+  ta.oninput = () => store.set(`sql:${n}:${k}`, ta.value);
+  $('#out').innerHTML = outputs[`${n}:${k}`] ||
+    `<p class="soft">Bôi đen một đoạn để chỉ chạy đoạn đó. Mỗi lần chạy là một phiên mới, nên hãy viết đủ <code>database.table</code> thay vì dùng <code>USE</code>.</p>`;
+  document.documentElement.style.setProperty('--head', $('#head').offsetHeight + 'px');
+  tick(); await showText();
+}
+async function showText() {
+  const {n, k, e} = view, box = $('#text');
+  const tabs = `<div class="tabs" role="tablist"><button role="tab" data-tab="task" aria-selected="${tab === 'task'}">Đề bài</button>
+    <button role="tab" data-tab="solution" aria-selected="${tab === 'solution'}">Lời giải</button></div>`;
+  let body;
+  if (tab === 'task') body = (k === 1 ? `<details><summary>Quy định chung của đề</summary>${markdown(papers[n].intro)}</details><br>` : '') + markdown(papers[n].tasks[k]);
+  else if (locked(e)) body = '<p>Đang ở chế độ thi thử. Lời giải sẽ mở sau khi nộp bài.</p>';
+  else body = markdown((await api(`solution/${n}/${k}`)).markdown, true);
+  if (view.n === n && view.k === k && $('#text') === box) { box.innerHTML = tabs + `<div class="md">${body}</div>`; box.scrollTop = 0; }
+}
+function setOut(n, k, html) {
+  outputs[`${n}:${k}`] = html;
+  if (view.n === n && view.k === k && $('#out')) $('#out').innerHTML = html;
+}
+async function work(label, fn) {
+  if (busy) return;
+  busy = true;
+  const {n, k} = view;
+  document.querySelectorAll('.bar button, #submit, [data-start], [data-clean], #clean-all').forEach(b => b.disabled = true);
+  if (label && $('#out')) $('#out').innerHTML = `<p class="soft">${label}</p>`;
+  try { await fn(n, k); }
+  catch (err) { if ($('#out')) setOut(n, k, `<pre class="err">${esc(err.message)}</pre>`); else await ask(err.message, 'Đóng'); }
+  finally { busy = false; document.querySelectorAll('.bar button, #submit, [data-start], [data-clean], #clean-all').forEach(b => b.disabled = false); }
+}
+const run = () => {
+  const ta = $('#sql');
+  const sql = ta.selectionStart !== ta.selectionEnd ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : ta.value;
+  if (!sql.trim()) return;
+  work('Đang chạy...', async (n, k) => {
+    const r = await api('run', {sql});
+    setOut(n, k, `<p class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Xong' : 'Có lỗi'} <span class="soft">${r.seconds}s</span></p>` +
+      (r.output ? `<pre>${esc(r.output)}</pre>` : '') + (r.error ? `<pre class="err">${esc(r.error)}</pre>` : ''));
+  });
+};
+const check = () => work('Đang chấm...', async (n, k) => {
+  const t = await api('grade', {exam: n, task: k});
+  marks[`${n}:${k}`] = t;
+  setOut(n, k, `<h3 class="${cls(t)}">Câu ${k}: ${t.score}/${t.max} điểm</h3>${checksHtml(t)}`);
+  const s = document.querySelector(`nav [data-task="${k}"] span:last-child`);
+  if (s && view.n === n) { s.className = cls(t); s.textContent = `${t.score}/${t.max}`; }
+});
+async function redo() {
+  if (!await ask('Đưa dữ liệu của câu này về ban đầu? Bảng và view đã tạo cho câu này sẽ bị xoá, SQL trong editor vẫn giữ.', 'Làm lại')) return;
+  work('Đang khôi phục...', async (n, k) => { await api('redo', {exam: n, task: k}); setOut(n, k, '<p class="ok">Đã đưa câu này về ban đầu.</p>'); });
+}
+async function submit() {
+  const {n, e} = view;
+  if (!e.attempt.submitted && !await ask('Nộp bài và chấm điểm cả đề? Đồng hồ sẽ dừng lại.', 'Nộp bài')) return;
+  work('Đang chấm cả đề...', async () => {
+    const r = await api('submit', {exam: n});
+    r.tasks.forEach(t => marks[`${n}:${t.task}`] = t);
+    await refresh();
+    location.hash = '#/result/' + (state.results.length - 1);
+  });
+}
+async function start(n, mode, k = 1) {
+  const old = examOf(n).attempt, keepSql = old && old.cleaned;
+  if (old && !keepSql && !await ask(`Bắt đầu lại đề ${n}? Bảng đã tạo và SQL đã viết trong đề này sẽ bị xoá. Lịch sử điểm vẫn giữ.`, 'Bắt đầu lại')) return;
+  const btn = document.querySelector(`[data-start="${n}"][data-mode="${mode}"]`);
+  if (btn) btn.textContent = 'Đang tạo dữ liệu...';
+  await work('', async () => {
+    try { await api('start', {exam: n, mode}); }
+    catch (err) { home(); throw err; }
+    examOf(n).tasks.forEach(t => { if (!keepSql) store.del(`sql:${n}:${t.id}`); delete marks[`${n}:${t.id}`]; delete outputs[`${n}:${t.id}`]; });
+    await refresh(); tab = 'task'; const to = `#/exam/${n}/${k}`;
+    location.hash === to ? route() : location.hash = to;
+  });
+}
+async function clean(n) {
+  const a = examOf(n).attempt;
+  if (!await ask(`Xoá dữ liệu của đề ${n} ngay?${a.submitted ? '' : ' Đề này chưa nộp nên sẽ không chấm được nữa.'} Điểm và SQL đã viết vẫn giữ.`, 'Xoá')) return;
+  await work('', async () => { await api('clean', {exam: n}); await refresh(); home(); });
+}
+async function cleanAll() {
+  const open = state.exams.filter(e => e.attempt && !e.attempt.submitted && !e.attempt.cleaned).map(e => 'đề ' + e.id);
+  if (!await ask('Xoá toàn bộ dữ liệu thực hành ngay?' + (open.length ? ` Đang làm dở ${open.join(', ')}, xoá xong sẽ không chấm được nữa.` : '') +
+    ' Điểm và SQL đã viết vẫn giữ.', 'Xoá tất cả')) return;
+  await work('', async () => {
+    $('#clean-all').textContent = 'Đang dọn...';
+    try { await api('clean', {}); } finally { await refresh(); route(); }
+  });
+}
+function tick() {
+  const el = $('#timer'), a = view.e && view.e.attempt;
+  if (!el || !a) return;
+  const used = (a.submitted || now()) - a.started, left = state.duration - used;
+  if (a.cleaned) el.textContent = '';
+  else if (a.submitted) el.textContent = 'Đã nộp';
+  else if (a.mode === 'practice') el.textContent = 'Luyện tập ' + hms(used);
+  else { el.textContent = left >= 0 ? 'Còn ' + hms(left) : `Hết giờ, quá ${hms(left)}`; el.classList.toggle('late', left < 600); }
+}
+setInterval(tick, 1000);
+
+/* ---- Events and routing ---- */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.start) start(+d.start, d.mode);
+  else if (d.clean) clean(+d.clean);
+  else if (b.id === 'clean-all') cleanAll();
+  else if (d.open) location.hash = `#/exam/${d.open}/1`;
+  else if (d.task) { tab = 'task'; location.hash = `#/exam/${view.n}/${d.task}`; }
+  else if (d.tab) { tab = d.tab; showText().catch(fail); }
+  else if (d.jump) document.getElementById(d.jump).scrollIntoView();
+  else if ('try' in d) tryBlock(b);
+  else if ('insert' in d) {
+    const ta = $('#sql');
+    ta.value = (ta.value.trim() ? ta.value.trimEnd() + '\n\n' : '') + b.parentElement.querySelector('code').textContent;
+    ta.oninput(); ta.focus(); ta.scrollTop = ta.scrollHeight;
+  }
+  else if (b.id === 'run') run();
+  else if (b.id === 'check') check();
+  else if (b.id === 'redo') redo();
+  else if (b.id === 'submit') submit();
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && $('#sql')) { ev.preventDefault(); run(); }
+});
+function fail(err) { $('#main').innerHTML = `<div class="page"><p class="bad">${esc(err.message)}</p><p><a href="#/" onclick="location.reload()">Tải lại</a></p></div>`; }
+async function route() {
+  const [, page, a, b, c] = location.hash.split('/');
+  try {
+    await refresh();
+    if (page === 'exam') {
+      if (c === 'solution') { tab = 'solution'; history.replaceState(null, '', `#/exam/${a}/${b}`); }
+      const e = examOf(+a);
+      await exam(+a, e && e.tasks.some(t => t.id === +b) ? +b : 1);
+    } else { view = {}; page === 'result' ? result(+a) : page === 'guide' ? await guide() : home(); window.scrollTo(0, 0); }
+  } catch (err) { fail(err); }
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

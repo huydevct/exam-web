@@ -1,0 +1,45 @@
+#!/bin/sh
+# ClickHouse mock exam. Needs only Docker.
+set -e
+cd "$(dirname "$0")"
+FILES=/var/lib/clickhouse/user_files
+TTY=""; [ -t 0 ] && [ -t 1 ] || TTY="-T"
+
+usage() { cat <<'U'
+Usage: ./exam <command>
+
+  up                    start everything, then open the website
+  down                  stop everything, keep data and scores
+  destroy               remove containers, data and scores
+  logs                  show the latest logs
+
+  client                open clickhouse-client
+  shell                 open a shell in the folder with the data files
+
+Same features as the website:
+  start N [--practice]  load exam N and start the timer
+  status                time used and time left
+  task N K              show task K of exam N
+  grade N [K]           grade and submit exam N, or only check task K
+  solution N K          show the solution of task K
+  redo N K              put task K back to its initial state
+  clean [N]             delete the data of exam N now; without N: everything except
+                        exams that are not submitted yet. Scores are kept
+  verify N              self-test: run the solutions through the grader
+U
+}
+
+case "${1:-help}" in
+  up)      docker compose up -d --build --wait
+           echo "Ready: http://localhost:$(docker compose port web 8080 | sed 's/.*://')" ;;
+  down)    docker compose down ;;
+  destroy) printf "Delete ALL exam data and your scores? [y/N] "; read -r a
+           if [ "$a" = y ] || [ "$a" = Y ]; then docker compose down -v; else echo Cancelled.; fi ;;
+  logs)    docker compose logs --tail 100 ;;
+  client)  exec docker compose exec $TTY -w $FILES clickhouse clickhouse-client ;;
+  shell)   exec docker compose exec $TTY -w $FILES clickhouse sh ;;
+  start|status|task|grade|solution|redo|clean|verify)
+           exec docker compose exec $TTY web python3 -m app.cli "$@" ;;
+  help|-h|--help) usage ;;
+  *)       usage; exit 1 ;;
+esac
