@@ -1,6 +1,6 @@
 # Thi thử ClickHouse Certified Developer
 
-Bộ luyện thi chạy hoàn toàn bằng Docker: 3 đề (36 câu thực hành), chấm điểm tự động, lời giải tiếng Việt, và trang ôn tập theo đủ 21 mục tiêu của kỳ thi.
+Bộ luyện thi chạy hoàn toàn bằng Docker: 10 đề (120 câu thực hành), chấm điểm tự động, lời giải tiếng Việt, và trang ôn tập theo đủ 21 mục tiêu của kỳ thi.
 
 ## Chạy nhanh
 
@@ -29,13 +29,20 @@ Kỳ thi thật dùng `clickhouse-client` trong terminal, nên thỉnh thoảng 
 
 Dữ liệu thực hành tự xoá khi không dùng tới: 30 phút sau khi nộp bài, 3 giờ nếu chưa nộp. Muốn dọn ngay thì bấm **Clean Data** ở trang chủ. Lịch sử điểm và SQL đã viết luôn được giữ. Chi tiết ở [docs/SETUP.md](docs/SETUP.md).
 
-## Ba đề
+## Mười đề
 
-| Đề | Chủ đề | Điểm nhấn |
-|---|---|---|
-| 1 | Cửa hàng online | Kiến thức nền, nên làm đầu tiên |
-| 2 | Thiết bị IoT | JSON, partition, SummingMergeTree, CollapsingMergeTree |
-| 3 | Game online | Khó hơn: window function, projection có aggregate, xoá trong ReplacingMergeTree |
+| Đề | Chủ đề | Độ khó | Điểm nhấn |
+|---|---|---|---|
+| 1 | Cửa hàng online | Cơ bản | Kiến thức nền, nên làm đầu tiên |
+| 2 | Thiết bị IoT | Trung bình | JSON, partition, SummingMergeTree, CollapsingMergeTree |
+| 3 | Game online | Khá khó | Window function, projection có aggregate, xoá trong ReplacingMergeTree |
+| 4 | Nghe nhạc trực tuyến | Trung bình | Mảng, `LIMIT BY`, state theo ngày đọc theo tháng |
+| 5 | Gọi xe | Trung bình | Dữ liệu bẩn, thời lượng, dictionary theo khoảng ngày |
+| 6 | Thanh toán và ví | Khá khó | Số thập phân chính xác, che số thẻ, số dư luỹ kế |
+| 7 | Quảng cáo và web analytics | Trung bình | Hàm URL, CTR, `WITH FILL`, Parquet lồng nhau |
+| 8 | Giao hàng | Khá khó | Mili giây, `argMin`/`argMax`, materialized view dùng dictionary |
+| 9 | Mạng xã hội | Trung bình | Hashtag, retention, dictionary phân cấp |
+| 10 | Nền tảng giám sát hệ thống | Khó nhất | Parse log, chuỗi hai materialized view, CDC. Để dành tổng duyệt |
 
 Đề do Claude tự soạn theo mục tiêu công khai trên https://clickhouse.com/learn/certification, **không phải câu hỏi thi thật**. Trọng số điểm cũng là ước lượng.
 

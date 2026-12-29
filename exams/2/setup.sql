@@ -25,7 +25,7 @@ INSERT INTO FUNCTION s3('http://s3:9000/exam/iot/usage_2024_12.csv', 'examuser',
 -- @task 4
 CREATE OR REPLACE TABLE lab2.metrics (ts DateTime, site_id UInt16, metric LowCardinality(String), device_id UInt32, value Float64) ENGINE = MergeTree ORDER BY tuple();
 INSERT INTO lab2.metrics SELECT
-    toDateTime('2025-01-01 00:00:00') + intDiv(number*2592, 1000), cityHash64(number,1)%5 + 1,
+    toDateTime('2025-01-01 00:00:00') + intDiv(number*2592, 1000), cityHash64(number,1)%4 + 1,
     ['temp','humidity','power','voltage','rssi'][cityHash64(number,2)%5+1], cityHash64(number,3)%3000 + 1, toFloat64(cityHash64(number,4)%10000)/100
 FROM numbers(3000000);
 

@@ -87,9 +87,22 @@ class CH:
     def dedups_on_read(self, view):
         """The view does not rely on background merges. Merged data would hide this mistake."""
         sql = self.table(view)["as_select"].lower()
-        if not any(x in sql for x in ("final", "argmax", "group by", "limit 1 by", " over ", "max(")):
+        if not re.search(r"\bfinal\b|\bargmax\w*\(|\bgroup by\b|\blimit 1 by\b|\bover\b|\bmax\(", sql):
             raise RuntimeError("the view relies on background merges: old versions can appear at any time")
         return True
+
+    def right_before_merges(self, view, table, raw, reference):
+        """An INSERT already removes old versions inside its block, which hides a filter that runs before the
+        deduplication. So a view without FINAL must also be right when it reads the raw changes."""
+        sql = self.table(view)["as_select"].replace("`", "")
+        if re.search(r"\bfinal\b", sql.lower()):
+            return True
+        sql = re.sub(rf"\b{re.escape(table)}\b", raw, sql)
+        try:
+            self.rows(sql)
+        except RuntimeError:
+            return True  # the query cannot be moved to the raw table, for example because of qualified names
+        return self.same(sql, reference)
 
     # ---- data -----------------------------------------------------------
     def same(self, a, b, ordered=False):
@@ -134,6 +147,12 @@ class CH:
         if not total:
             raise RuntimeError(f"{table} is empty")
         m = self.marks(f"SELECT * FROM {table} WHERE {where}")
+        if m > max(share * total, floor) and not self.one(
+                f"SELECT count() FROM system.data_skipping_indices WHERE database='{db}' AND table='{t}'"):
+            # Many small parts cost extra granules even with a good key. Merge them and measure again.
+            # Not for tables with an index: a merge would build it and hide a missing MATERIALIZE INDEX.
+            self.raw(f"OPTIMIZE TABLE {table} FINAL")
+            m = self.marks(f"SELECT * FROM {table} WHERE {where}")
         if m > max(share * total, floor):
             raise RuntimeError(f"reads {m} of {total} granules for: {where}")
         return True

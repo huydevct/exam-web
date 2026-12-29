@@ -15,9 +15,9 @@ Các thông tin này có thể thay đổi, hãy xem lại trước khi đăng k
 **Cách ôn gợi ý**
 
 1. Đọc từng phần bên dưới, chạy ví dụ, rồi tự gõ lại không nhìn.
-2. Làm đề 1 ở chế độ luyện tập, chấm từng câu.
-3. Làm đề 2 và đề 3 ở chế độ thi thử, đúng 2 giờ, chỉ mở docs.
-4. Quay lại các mục bị mất điểm.
+2. Làm đề 1 và 2 ở chế độ luyện tập, chấm từng câu.
+3. Làm các đề còn lại ở chế độ thi thử, đúng 2 giờ, chỉ mở docs. Sau mỗi đề, đọc lời giải các câu mất điểm và ôn lại mục tương ứng.
+4. Để dành đề 10 (khó nhất) cho lần tổng duyệt cuối.
 
 ## Phần 1: Mô hình dữ liệu
 
@@ -66,7 +66,7 @@ SELECT count() FROM ontap.users;
 - `CREATE TABLE b AS a` chép cấu trúc của bảng có sẵn.
 - `SHOW CREATE TABLE` xem lại định nghĩa bảng.
 
-**Luyện:** [Đề 1 câu 1](#/exam/1/1), [Đề 2 câu 1](#/exam/2/1), [Đề 3 câu 1](#/exam/3/1)
+**Luyện:** [Đề 1 câu 1](#/exam/1/1), [Đề 2 câu 1](#/exam/2/1), [Đề 3 câu 1](#/exam/3/1), [Đề 4 câu 1](#/exam/4/1), [Đề 7 câu 1](#/exam/7/1)
 
 ### 1.3 Chọn kiểu dữ liệu hiệu quả
 
@@ -95,7 +95,7 @@ SELECT
 - Chọn kiểu quá nhỏ: `toUInt8(300)` ra 44 mà không báo lỗi. Hãy kiểm tra `max()` trước.
 - Đặt `Nullable` cho mọi cột: tốn thêm chỗ và chậm hơn, và mặc định không được dùng trong `ORDER BY`.
 
-**Luyện:** [Đề 1 câu 1](#/exam/1/1), [Đề 3 câu 1](#/exam/3/1)
+**Luyện:** [Đề 1 câu 1](#/exam/1/1), [Đề 3 câu 1](#/exam/3/1), [Đề 5 câu 1](#/exam/5/1), [Đề 6 câu 1](#/exam/6/1), [Đề 8 câu 1](#/exam/8/1), [Đề 9 câu 1](#/exam/9/1)
 
 ### 1.4 Chọn primary key
 
@@ -131,7 +131,7 @@ EXPLAIN ESTIMATE SELECT * FROM ontap.bad WHERE kind = 'b';
 
 **Lỗi hay gặp:** đặt cột có rất nhiều giá trị (như `user_id`, `timestamp`) lên đầu. Các cột sau nó gần như mất tác dụng.
 
-**Luyện:** [Đề 1 câu 3](#/exam/1/3), [Đề 2 câu 4](#/exam/2/4), [Đề 3 câu 3](#/exam/3/3)
+**Luyện:** [Đề 1 câu 3](#/exam/1/3), [Đề 2 câu 4](#/exam/2/4), [Đề 3 câu 3](#/exam/3/3), [Đề 4 câu 3](#/exam/4/3), [Đề 5 câu 3](#/exam/5/3), [Đề 6 câu 3](#/exam/6/3), [Đề 7 câu 4](#/exam/7/4), [Đề 8 câu 4](#/exam/8/4), [Đề 9 câu 4](#/exam/9/4), [Đề 10 câu 3](#/exam/10/3)
 
 Docs: https://clickhouse.com/docs/guides/best-practices/sparse-primary-indexes
 
@@ -176,7 +176,7 @@ SELECT
 - Khoá nhiều cột thì truyền tuple: `dictGet('d', 'attr', (a, b))`.
 - Dữ liệu nguồn vừa đổi thì `SYSTEM RELOAD DICTIONARY ontap.dict_countries`. Dictionary lỗi thì xem `system.dictionaries`.
 
-**Luyện:** [Đề 1 câu 7](#/exam/1/7), [Đề 2 câu 12](#/exam/2/12), [Đề 3 câu 7](#/exam/3/7)
+**Luyện:** [Đề 1 câu 7](#/exam/1/7), [Đề 2 câu 12](#/exam/2/12), [Đề 3 câu 7](#/exam/3/7), [Đề 4 câu 7](#/exam/4/7), [Đề 5 câu 11](#/exam/5/11), [Đề 6 câu 5](#/exam/6/5), [Đề 7 câu 10](#/exam/7/10), [Đề 9 câu 8](#/exam/9/8)
 
 Docs: https://clickhouse.com/docs/sql-reference/statements/create/dictionary
 
@@ -207,7 +207,7 @@ clickhouse-client -q "
 - Dùng `FROM INFILE` trong Web UI: không hỗ trợ.
 - Ghép `FROM input(...)` với `FROM INFILE`: lỗi cú pháp.
 
-**Luyện:** [Đề 1 câu 1](#/exam/1/1), [Đề 1 câu 2](#/exam/1/2)
+**Luyện:** [Đề 1 câu 1](#/exam/1/1), [Đề 1 câu 2](#/exam/1/2), [Đề 4 câu 1](#/exam/4/1), [Đề 5 câu 1](#/exam/5/1), [Đề 10 câu 1](#/exam/10/1)
 
 ### 2.2 Load file từ cloud storage
 
@@ -224,7 +224,7 @@ FROM s3('https://bucket.s3.amazonaws.com/data/*.parquet', 'ACCESS_KEY', 'SECRET_
 - Cột ảo `_file` và `_path` cho biết dòng đến từ file nào.
 - Google Cloud Storage dùng `gcs(...)`, Azure dùng `azureBlobStorage(...)`, file HTTP dùng `url(...)`.
 
-**Luyện:** [Đề 1 câu 4](#/exam/1/4), [Đề 2 câu 3](#/exam/2/3), [Đề 3 câu 2](#/exam/3/2)
+**Luyện:** [Đề 1 câu 4](#/exam/1/4), [Đề 2 câu 3](#/exam/2/3), [Đề 3 câu 2](#/exam/3/2), [Đề 5 câu 2](#/exam/5/2), [Đề 7 câu 3](#/exam/7/3), [Đề 8 câu 3](#/exam/8/3), [Đề 9 câu 2](#/exam/9/2), [Đề 10 câu 2](#/exam/10/2)
 
 Docs: https://clickhouse.com/docs/sql-reference/table-functions/s3
 
@@ -254,7 +254,7 @@ SELECT * FROM file('ontap_semicolon.csv', 'CSVWithNames') SETTINGS format_csv_de
 
 **Lỗi hay gặp:** nhầm `CSV` với `CSVWithNames`. Hãy nhìn nội dung thô trước khi load.
 
-**Luyện:** [Đề 2 câu 1](#/exam/2/1), [Đề 2 câu 2](#/exam/2/2), [Đề 3 câu 1](#/exam/3/1)
+**Luyện:** [Đề 2 câu 1](#/exam/2/1), [Đề 2 câu 2](#/exam/2/2), [Đề 3 câu 1](#/exam/3/1), [Đề 4 câu 2](#/exam/4/2), [Đề 7 câu 1](#/exam/7/1), [Đề 7 câu 3](#/exam/7/3), [Đề 8 câu 3](#/exam/8/3)
 
 ### 2.4 Biến đổi cột khi insert
 
@@ -278,7 +278,7 @@ SELECT
 - Tự khai báo schema trong `file()` hoặc `s3()` để tránh kiểu tự đoán sai.
 - `DEFAULT` và `MATERIALIZED` trong định nghĩa bảng cũng tính được cột lúc insert.
 
-**Luyện:** [Đề 1 câu 2](#/exam/1/2), [Đề 2 câu 2](#/exam/2/2), [Đề 3 câu 2](#/exam/3/2)
+**Luyện:** [Đề 1 câu 2](#/exam/1/2), [Đề 2 câu 2](#/exam/2/2), [Đề 3 câu 2](#/exam/3/2), [Đề 4 câu 4](#/exam/4/4), [Đề 5 câu 1](#/exam/5/1), [Đề 6 câu 2](#/exam/6/2), [Đề 7 câu 2](#/exam/7/2), [Đề 8 câu 2](#/exam/8/2), [Đề 9 câu 3](#/exam/9/3), [Đề 10 câu 1](#/exam/10/1)
 
 ### 2.5 Insert từ bảng này sang bảng khác
 
@@ -294,7 +294,7 @@ SELECT count() FROM ontap.dst;
 
 **Mẹo:** insert nhầm thì `TRUNCATE TABLE` rồi làm lại, đừng insert thêm lần nữa.
 
-**Luyện:** [Đề 1 câu 3](#/exam/1/3), [Đề 2 câu 5](#/exam/2/5)
+**Luyện:** [Đề 1 câu 3](#/exam/1/3), [Đề 2 câu 5](#/exam/2/5), [Đề 6 câu 4](#/exam/6/4), [Đề 9 câu 3](#/exam/9/3)
 
 ## Phần 3: Phân tích dữ liệu
 
@@ -320,7 +320,7 @@ FROM (SELECT number AS day, number * 10 AS revenue FROM numbers(1, 5))
 ORDER BY day;
 ```
 
-**Luyện:** [Đề 3 câu 6](#/exam/3/6), [Đề 2 câu 7](#/exam/2/7)
+**Luyện:** [Đề 3 câu 6](#/exam/3/6), [Đề 2 câu 7](#/exam/2/7), [Đề 4 câu 6](#/exam/4/6), [Đề 6 câu 6](#/exam/6/6), [Đề 7 câu 12](#/exam/7/12), [Đề 9 câu 7](#/exam/9/7), [Đề 10 câu 10](#/exam/10/10)
 
 ### 3.2 Hàm thường
 
@@ -356,7 +356,7 @@ SELECT
 
 **Lỗi hay gặp:** `ts BETWEEN '2025-02-01' AND '2025-02-28'` với cột `DateTime` làm mất ngày 28. Hãy viết `ts >= '2025-02-01' AND ts < '2025-03-01'`.
 
-**Luyện:** [Đề 1 câu 5](#/exam/1/5), [Đề 3 câu 5](#/exam/3/5)
+**Luyện:** [Đề 1 câu 5](#/exam/1/5), [Đề 3 câu 5](#/exam/3/5), [Đề 4 câu 12](#/exam/4/12), [Đề 7 câu 2](#/exam/7/2), [Đề 9 câu 5](#/exam/9/5), [Đề 10 câu 11](#/exam/10/11)
 
 ### 3.3 Hàm aggregate
 
@@ -385,7 +385,7 @@ FROM numbers(100);
 - Đề ghi "exact" mà dùng `uniq` hoặc `quantile`.
 - Viết `quantile(x, 0.95)`. Đúng là `quantile(0.95)(x)`.
 
-**Luyện:** [Đề 1 câu 6](#/exam/1/6), [Đề 2 câu 7](#/exam/2/7)
+**Luyện:** [Đề 1 câu 6](#/exam/1/6), [Đề 2 câu 7](#/exam/2/7), [Đề 5 câu 4](#/exam/5/4), [Đề 5 câu 5](#/exam/5/5), [Đề 7 câu 5](#/exam/7/5), [Đề 8 câu 5](#/exam/8/5), [Đề 8 câu 6](#/exam/8/6)
 
 ### 3.4 GROUP BY theo khoảng thời gian
 
@@ -401,7 +401,7 @@ ORDER BY hour WITH FILL STEP INTERVAL 1 HOUR;
 - `HAVING` lọc sau khi gom, `WHERE` lọc trước.
 - `GROUP BY ... WITH TOTALS` hoặc `ROLLUP` cho thêm dòng tổng.
 
-**Luyện:** [Đề 2 câu 6](#/exam/2/6), [Đề 1 câu 5](#/exam/1/5)
+**Luyện:** [Đề 2 câu 6](#/exam/2/6), [Đề 1 câu 5](#/exam/1/5), [Đề 4 câu 5](#/exam/4/5), [Đề 6 câu 7](#/exam/6/7), [Đề 7 câu 7](#/exam/7/7), [Đề 9 câu 6](#/exam/9/6), [Đề 10 câu 4](#/exam/10/4)
 
 ## Phần 4: Tối ưu query
 
@@ -431,7 +431,7 @@ SELECT * FROM ontap.errors ORDER BY ts;
 - MV chỉ phản ứng với `INSERT`. Xoá hay sửa bảng nguồn không ảnh hưởng tới bảng đích.
 - MV khớp cột với bảng đích theo **tên**, nên phải đặt alias đúng.
 
-**Luyện:** [Đề 2 câu 8](#/exam/2/8)
+**Luyện:** [Đề 2 câu 8](#/exam/2/8), [Đề 5 câu 7](#/exam/5/7), [Đề 8 câu 8](#/exam/8/8), [Đề 10 câu 12](#/exam/10/12)
 
 ### 4.2 Materialized view có aggregate
 
@@ -480,7 +480,7 @@ GROUP BY day;
 - Kiểu trong `AggregateFunction(f, T)` khác kiểu cột nguồn.
 - Backfill sau khi đã có dữ liệu mới: phần mới bị tính hai lần.
 
-**Luyện:** [Đề 1 câu 8](#/exam/1/8), [Đề 2 câu 9](#/exam/2/9), [Đề 3 câu 8](#/exam/3/8)
+**Luyện:** [Đề 1 câu 8](#/exam/1/8), [Đề 2 câu 9](#/exam/2/9), [Đề 3 câu 8](#/exam/3/8), [Đề 4 câu 8](#/exam/4/8), [Đề 5 câu 6](#/exam/5/6), [Đề 6 câu 8](#/exam/6/8), [Đề 7 câu 6](#/exam/7/6), [Đề 8 câu 7](#/exam/8/7), [Đề 9 câu 9](#/exam/9/9), [Đề 10 câu 5](#/exam/10/5)
 
 Docs: https://clickhouse.com/docs/materialized-view/incremental-materialized-view
 
@@ -510,7 +510,7 @@ ALTER TABLE t ADD PROJECTION p_day (SELECT game_id, toDate(ts), sum(amount) GROU
 - Kiểm tra bằng `EXPLAIN`: tên projection phải xuất hiện trong `ReadFromMergeTree`.
 - Đổi lại là tốn thêm dung lượng và insert chậm hơn.
 
-**Luyện:** [Đề 1 câu 9](#/exam/1/9), [Đề 3 câu 9](#/exam/3/9)
+**Luyện:** [Đề 1 câu 9](#/exam/1/9), [Đề 3 câu 9](#/exam/3/9), [Đề 5 câu 8](#/exam/5/8), [Đề 6 câu 10](#/exam/6/10), [Đề 8 câu 11](#/exam/8/11), [Đề 10 câu 3](#/exam/10/3)
 
 ### 4.4 Skipping index: minmax và set
 
@@ -537,7 +537,7 @@ EXPLAIN indexes = 1 SELECT * FROM ontap.idx WHERE request_id = 5000;
 - `set(0)` là không giới hạn số giá trị. Khối nào vượt quá N thì index của khối đó vô dụng.
 - Giá trị rải đều khắp mọi khối thì cả hai loại đều không giúp gì.
 
-**Luyện:** [Đề 1 câu 10](#/exam/1/10), [Đề 2 câu 10](#/exam/2/10), [Đề 3 câu 10](#/exam/3/10)
+**Luyện:** [Đề 1 câu 10](#/exam/1/10), [Đề 2 câu 10](#/exam/2/10), [Đề 3 câu 10](#/exam/3/10), [Đề 4 câu 9](#/exam/4/9), [Đề 5 câu 9](#/exam/5/9), [Đề 6 câu 11](#/exam/6/11), [Đề 7 câu 8](#/exam/7/8), [Đề 8 câu 12](#/exam/8/12), [Đề 9 câu 11](#/exam/9/11), [Đề 10 câu 6](#/exam/10/6)
 
 Docs: https://clickhouse.com/docs/optimize/skipping-indexes
 
@@ -560,7 +560,7 @@ SELECT groupArray(id) FROM ontap.del;
 - `DELETE` bắt buộc có `WHERE`. Xoá hết thì dùng `TRUNCATE`.
 - Xoá theo cả khoảng thời gian lớn thì `DROP PARTITION` rẻ nhất.
 
-**Luyện:** [Đề 1 câu 11](#/exam/1/11), [Đề 3 câu 4](#/exam/3/4)
+**Luyện:** [Đề 1 câu 11](#/exam/1/11), [Đề 3 câu 4](#/exam/3/4), [Đề 4 câu 10](#/exam/4/10), [Đề 5 câu 12](#/exam/5/12), [Đề 6 câu 9](#/exam/6/9), [Đề 7 câu 11](#/exam/7/11), [Đề 8 câu 10](#/exam/8/10), [Đề 9 câu 10](#/exam/9/10), [Đề 10 câu 9](#/exam/10/9)
 
 Docs: https://clickhouse.com/docs/sql-reference/statements/delete
 
@@ -592,7 +592,7 @@ SELECT id, name FROM ontap.profile FINAL;
 - Đưa `version` hoặc `updated_at` vào `ORDER BY`: không dòng nào được gộp.
 - Tin rằng `OPTIMIZE TABLE ... FINAL` là cách dùng hằng ngày. Lệnh này rất nặng.
 
-**Luyện:** [Đề 1 câu 12](#/exam/1/12), [Đề 3 câu 11](#/exam/3/11)
+**Luyện:** [Đề 1 câu 12](#/exam/1/12), [Đề 3 câu 11](#/exam/3/11), [Đề 4 câu 11](#/exam/4/11), [Đề 7 câu 9](#/exam/7/9), [Đề 8 câu 9](#/exam/8/9), [Đề 10 câu 7](#/exam/10/7)
 
 Docs: https://clickhouse.com/docs/guides/replacing-merge-tree
 
@@ -627,7 +627,7 @@ SELECT sum(sign) AS users, sum(amount * sign) AS total FROM ontap.balance;
 
 **So với ReplacingMergeTree:** Collapsing cho tính tổng đúng mà không cần `FINAL`, đổi lại phải biết giá trị cũ. Replacing đơn giản hơn vì chỉ cần insert dòng mới.
 
-**Luyện:** [Đề 2 câu 11](#/exam/2/11), [Đề 3 câu 12](#/exam/3/12)
+**Luyện:** [Đề 2 câu 11](#/exam/2/11), [Đề 3 câu 12](#/exam/3/12), [Đề 5 câu 10](#/exam/5/10), [Đề 6 câu 12](#/exam/6/12), [Đề 9 câu 12](#/exam/9/12), [Đề 10 câu 8](#/exam/10/8)
 
 Docs: https://clickhouse.com/docs/engines/table-engines/mergetree-family/collapsingmergetree
 

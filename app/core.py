@@ -207,7 +207,7 @@ def overview():
     for n in exam_ids():
         mod = load(n)
         scores = [r["score"] for r in done if r["exam"] == n]
-        exams.append({"id": n, "title": mod.TITLE, "attempt": attempt(n), "best": max(scores) if scores else None,
+        exams.append({"id": n, "title": mod.TITLE, "level": mod.LEVEL, "attempt": attempt(n), "best": max(scores) if scores else None,
                       "tasks": [{"id": k, "title": t["title"], "points": sum(c[0] for c in t["checks"])}
                                 for k, t in mod.TASKS.items()]})
     return {"now": time.time(), "duration": DURATION, "pass_mark": PASS_MARK, "exams": exams, "results": done}

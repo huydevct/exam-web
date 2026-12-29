@@ -1,5 +1,6 @@
 """Exam 2 checks. Each check is (points, description, function)."""
 TITLE = "IoT telemetry"
+LEVEL = "Trung bình"
 LAB_DB, WORK_DB = "lab2", "iot"
 
 S3 = "s3('http://s3:9000/exam/iot/usage_2025_0{1..3}.csv', 'examuser', 'exampass123', 'CSVWithNames', 'day Date, device_id UInt32, wh UInt32')"
@@ -44,9 +45,9 @@ TASKS = {
          lambda c: c.same("SELECT count(), countIf(toYYYYMM(min_time) != toYYYYMM(max_time)) FROM (SELECT partition, min(min_time) AS min_time, max(max_time) AS max_time "
                           "FROM system.parts WHERE active AND database='iot' AND table='metrics' GROUP BY partition)",
                           "SELECT uniqExact(toYYYYMM(ts)), 0 FROM lab2.metrics")),
-        (3, "query A skips most of the table", lambda c: c.reads_at_most("iot.metrics", "site_id = 3", 0.3)),
+        (3, "query A skips most of the table", lambda c: c.reads_at_most("iot.metrics", "site_id = 3", 0.45)),
         (3, "query B reads only a few granules",
-         lambda c: c.reads_at_most("iot.metrics", "site_id = 3 AND metric = 'power' AND ts >= '2025-02-10' AND ts < '2025-02-12'", 0, floor=3)),
+         lambda c: c.reads_at_most("iot.metrics", "site_id = 3 AND metric = 'power' AND ts >= '2025-02-10' AND ts < '2025-02-12'", 0, floor=5)),
     ]),
     5: dict(title="Copy a table and parse JSON on the way", drop=["DROP TABLE IF EXISTS iot.alerts SYNC"], checks=[
         (2, "test alerts are left out",

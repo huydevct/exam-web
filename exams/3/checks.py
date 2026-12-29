@@ -1,5 +1,6 @@
 """Exam 3 checks. Each check is (points, description, function)."""
 TITLE = "Online games"
+LEVEL = "Khá khó"
 LAB_DB, WORK_DB = "lab3", "game"
 
 S3 = ("s3('http://s3:9000/exam/game/purchases.tsv.gz', 'examuser', 'exampass123', 'TSVWithNames', "
@@ -98,7 +99,8 @@ TASKS = {
         (4, "game.profiles is a ReplacingMergeTree(version, is_deleted) ordered by player_id",
          lambda c: "ReplacingMergeTree(version, is_deleted)" in c.table("game.profiles")["engine_full"] and c.key("game.profiles") == ["player_id"]),
         (5, "game.v_profiles returns the current, not deleted players",
-         lambda c: c.dedups_on_read("game.v_profiles") and c.same("SELECT player_id, nickname, level FROM game.v_profiles", LIVE)),
+         lambda c: c.dedups_on_read("game.v_profiles") and c.same("SELECT player_id, nickname, level FROM game.v_profiles", LIVE)
+         and c.right_before_merges("game.v_profiles", "game.profiles", "lab3.player_changes", LIVE)),
     ]),
     12: dict(title="Apply a new snapshot with CollapsingMergeTree",
              drop=["DROP VIEW IF EXISTS game.v_score_summary", "DROP TABLE IF EXISTS game.scores SYNC"], checks=[

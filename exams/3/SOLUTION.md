@@ -294,7 +294,7 @@ FROM game.profiles FINAL;
 **Vì sao**
 - Tham số thứ hai là cờ xoá (`UInt8`, 1 là xoá). `FINAL` giữ dòng version cao nhất rồi bỏ luôn dòng đó nếu cờ bằng 1.
 
-**Lỗi hay gặp:** không dùng `FINAL` mà viết `WHERE is_deleted = 0`: dòng xoá bị lọc mất, phiên bản cũ hơn hiện ra và player đã xoá "sống lại".
+**Lỗi hay gặp:** không dùng `FINAL` mà viết `WHERE is_deleted = 0`: dòng xoá bị lọc mất, phiên bản cũ hơn hiện ra và player đã xoá "sống lại". Dùng `argMax` cũng vậy: phải lọc bằng `HAVING argMax(is_deleted, version) = 0`, không được lọc bằng `WHERE`.
 
 Docs: https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree
 

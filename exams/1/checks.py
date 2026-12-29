@@ -1,5 +1,6 @@
 """Exam 1 checks. Each check is (points, description, function)."""
 TITLE = "E-commerce shop"
+LEVEL = "Cơ bản"
 LAB_DB, WORK_DB = "lab1", "shop"
 
 ORDERS_REF = ("toUInt64(order_id), toUInt64(customer_id), toUInt64(product_id), toUInt64(quantity), "

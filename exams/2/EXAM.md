@@ -49,7 +49,7 @@ SELECT * FROM iot.metrics
 WHERE site_id = 3 AND metric = 'power' AND ts >= '2025-02-10' AND ts < '2025-02-12';
 ```
 
-There are 3 million rows, 5 sites, 5 metrics and 3,000 devices.
+There are 3 million rows, 4 sites, 5 metrics and 3,000 devices.
 
 ## Task 5 (8 points)
 

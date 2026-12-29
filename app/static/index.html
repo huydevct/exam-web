@@ -216,7 +216,7 @@ function home() {
       const a = e.attempt;
       const st = !a ? 'Chưa làm' : a.cleaned ? 'Đã dọn dữ liệu' : a.submitted ? 'Đã nộp' : a.mode === 'exam' ? 'Đang thi' : 'Đang luyện tập';
       return `<div class="exam-row"><div class="name"><h2>Đề ${e.id}: ${esc(e.title)}</h2>
-        <span class="soft">${st}${e.best !== null ? ` · Điểm cao nhất: ${e.best}/100` : ''}</span></div>
+        <span class="soft">${esc(e.level)} · ${st}${e.best !== null ? ` · Điểm cao nhất: ${e.best}/100` : ''}</span></div>
         <div class="acts">${a ? `<button class="main" data-open="${e.id}">${a.submitted || a.cleaned ? 'Xem lại' : 'Làm tiếp'}</button>` : ''}
         <button ${a ? '' : 'class="main"'} data-start="${e.id}" data-mode="exam">${a ? 'Thi lại từ đầu' : 'Thi thử'}</button>
         <button data-start="${e.id}" data-mode="practice">${a ? 'Luyện tập từ đầu' : 'Luyện tập'}</button>
